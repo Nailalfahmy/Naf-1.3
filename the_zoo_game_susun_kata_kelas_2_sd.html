@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THE ZOO - Game Susun Kata Bahasa Inggris Kelas 2 SD</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Nunito -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    /* Custom playful fonts and safari theme */
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #d9f99d 0%, #fef08a 50%, #fed7aa 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .font-fredoka {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Subtle jungle pattern overlay */
+    .bg-safari-pattern {
+      background-image: radial-gradient(rgba(34, 197, 94, 0.14) 2px, transparent 2px);
+      background-size: 28px 28px;
+    }
+
+    /* 3D playful button effect */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 0 rgba(0, 0, 0, 0.2) !important;
+    }
+
+    /* Letter tile styles */
+    .letter-tile {
+      transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 5px 0 0 #b45309;
+    }
+    .letter-tile:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.05);
+    }
+    .letter-tile:active:not(:disabled) {
+      transform: translateY(4px) scale(0.95);
+      box-shadow: 0 1px 0 0 #b45309;
+    }
+    .letter-tile.used {
+      opacity: 0.25;
+      transform: scale(0.88);
+      pointer-events: none;
+      box-shadow: none;
+    }
+
+    .answer-slot {
+      transition: all 0.15s ease;
+    }
+    .answer-slot.filled {
+      box-shadow: 0 5px 0 0 #15803d;
+    }
+    .answer-slot.filled:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Keyframe animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(3deg); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      70% { transform: scale(1.08); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes bounceHappy {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-18px) scale(1.1); }
+      70% { transform: translateY(-6px) scale(1.04); }
+    }
+    .animate-bounce-happy {
+      animation: bounceHappy 0.6s ease;
+    }
+
+    /* Confetti canvas overlay */
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Custom scrollbar for leaderboard */
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #fef9c3;
+      border-radius: 10px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #84cc16;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="bg-safari-pattern flex items-center justify-center p-3 sm:p-5">
+
+  <!-- Confetti Overlay -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Floating Decorative Jungle Emojis (hidden on tiny screens for clarity) -->
+  <div class="fixed top-4 left-4 text-4xl sm:text-5xl opacity-40 pointer-events-none animate-float hidden md:block">🌴</div>
+  <div class="fixed bottom-4 right-4 text-4xl sm:text-5xl opacity-40 pointer-events-none animate-float hidden md:block" style="animation-delay: 1s;">🌿</div>
+  <div class="fixed top-10 right-8 text-3xl sm:text-4xl opacity-40 pointer-events-none animate-float hidden md:block" style="animation-delay: 0.5s;">🦋</div>
+  <div class="fixed bottom-10 left-8 text-3xl sm:text-4xl opacity-40 pointer-events-none animate-float hidden md:block" style="animation-delay: 1.5s;">🌻</div>
+
+  <!-- Main App Container -->
+  <div class="w-full max-w-2xl bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl border-4 border-green-500 overflow-hidden relative z-10">
+    
+    <!-- Top Header Bar -->
+    <div class="bg-gradient-to-r from-green-600 via-emerald-500 to-green-600 px-4 sm:px-6 py-3 flex items-center justify-between border-b-4 border-green-700">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl sm:text-3xl">🦁</span>
+        <div>
+          <h1 class="text-white font-fredoka text-xl sm:text-2xl font-bold leading-none tracking-wide drop-shadow">THE ZOO</h1>
+          <p class="text-yellow-200 text-xs font-bold tracking-wider">KELAS 2 SD · SUSUN KATA</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" onclick="toggleSound()" title="Suara" class="bg-white/20 hover:bg-white/30 text-white w-10 h-10 rounded-full flex items-center justify-center transition shadow">
+          <i id="soundIcon" class="fa-solid fa-volume-high text-lg"></i>
+        </button>
+        <!-- Home button (visible during game/leaderboard) -->
+        <button id="homeBtn" onclick="showScreen('lobby')" title="Menu Utama" class="hidden bg-yellow-400 hover:bg-yellow-300 text-green-900 font-bold w-10 h-10 rounded-full flex items-center justify-center transition shadow border-b-2 border-yellow-600">
+          <i class="fa-solid fa-house text-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         SCREEN 1: LOBBY / START SCREEN
+    =========================================== -->
+    <section id="lobbyScreen" class="p-6 sm:p-8 flex flex-col items-center text-center animate-pop">
+      <div class="flex justify-center gap-2 sm:gap-3 text-4xl sm:text-5xl mb-3">
+        <span class="animate-float" style="animation-delay:0s;">🦒</span>
+        <span class="animate-float" style="animation-delay:0.3s;">🐘</span>
+        <span class="animate-float" style="animation-delay:0.6s;">🐼</span>
+        <span class="animate-float" style="animation-delay:0.9s;">🐵</span>
+      </div>
+
+      <h2 class="font-fredoka text-3xl sm:text-4xl font-bold text-green-800 mb-1">Ayo Susun Nama Hewan!</h2>
+      <p class="text-amber-700 font-bold text-sm sm:text-base mb-6">Belajar Bahasa Inggris seru tema Kebun Binatang</p>
+
+      <!-- Input Nama Siswa -->
+      <div class="w-full max-w-sm mb-5 text-left">
+        <label for="playerNameInput" class="block font-fredoka text-lg font-semibold text-green-800 mb-1.5 ml-1">
+          <i class="fa-solid fa-child text-orange-500 mr-1"></i> Nama Siswa:
+        </label>
+        <input 
+          type="text" 
+          id="playerNameInput" 
+          maxlength="20"
+          placeholder="Tulis namamu di sini..."
+          class="w-full px-4 py-3 text-lg font-bold text-green-900 bg-yellow-50 border-3 border-amber-400 rounded-2xl focus:outline-none focus:ring-4 focus:ring-yellow-300 focus:border-green-500 placeholder:text-amber-400 shadow-inner"
+        >
+        <p id="nameError" class="hidden text-red-500 text-xs font-bold mt-1 ml-1">
+          <i class="fa-solid fa-circle-exclamation"></i> Yuk, tulis namamu dulu ya!
+        </p>
+      </div>
+
+      <!-- Pilihan Timer -->
+      <div class="w-full max-w-sm mb-7">
+        <p class="font-fredoka text-lg font-semibold text-green-800 mb-2 text-left ml-1">
+          <i class="fa-solid fa-stopwatch text-orange-500 mr-1"></i> Pilih Waktu Main:
+        </p>
+        <div class="grid grid-cols-2 gap-3">
+          <button 
+            id="timerBtn30" 
+            onclick="selectTimer(30)"
+            class="btn-3d py-3 px-4 rounded-2xl font-fredoka text-lg font-bold border-2 flex flex-col items-center justify-center bg-orange-400 text-white border-orange-600 shadow-[0_5px_0_0_#c2410c]">
+            <span class="text-2xl leading-none mb-1">⚡ 30</span>
+            <span class="text-sm font-semibold">Detik (Cepat)</span>
+          </button>
+          <button 
+            id="timerBtn60" 
+            onclick="selectTimer(60)"
+            class="btn-3d py-3 px-4 rounded-2xl font-fredoka text-lg font-bold border-2 flex flex-col items-center justify-center bg-green-100 text-green-800 border-green-400 shadow-[0_5px_0_0_#22c55e]">
+            <span class="text-2xl leading-none mb-1">⏱️ 1</span>
+            <span class="text-sm font-semibold">Menit (Santai)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="w-full max-w-sm flex flex-col gap-3">
+        <button 
+          onclick="startGame()"
+          class="btn-3d w-full py-4 rounded-2xl bg-gradient-to-b from-green-400 to-green-600 hover:from-green-300 hover:to-green-500 text-white font-fredoka text-2xl font-bold tracking-wide shadow-[0_6px_0_0_#15803d] border-2 border-green-700 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-play"></i> Mulai Main!
+        </button>
+
+        <button 
+          onclick="openLeaderboardFromLobby()"
+          class="btn-3d w-full py-3 rounded-2xl bg-gradient-to-b from-yellow-300 to-amber-400 hover:from-yellow-200 hover:to-amber-300 text-amber-950 font-fredoka text-lg font-bold shadow-[0_5px_0_0_#b45309] border-2 border-amber-500 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-trophy text-amber-700"></i> Papan Peringkat
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SCREEN 2: GAMEPLAY SCREEN
+    =========================================== -->
+    <section id="gameScreen" class="hidden p-4 sm:p-6 flex flex-col items-center">
+      <!-- Top Stats Row -->
+      <div class="w-full flex items-center justify-between gap-2 mb-3">
+        <!-- Player Badge -->
+        <div class="bg-green-100 border-2 border-green-400 rounded-xl px-3 py-1.5 flex items-center gap-1.5 max-w-[140px] sm:max-w-[180px]">
+          <span class="text-base">🧑‍🎓</span>
+          <span id="hudPlayerName" class="font-bold text-green-900 text-sm truncate">Siswa</span>
+        </div>
+
+        <!-- Score & Streak -->
+        <div class="flex items-center gap-2">
+          <div id="streakBadge" class="hidden bg-orange-100 border-2 border-orange-400 rounded-xl px-2.5 py-1.5 items-center gap-1">
+            <span class="text-sm">🔥</span>
+            <span id="hudStreak" class="font-fredoka font-bold text-orange-600 text-sm">x2</span>
+          </div>
+          <div class="bg-yellow-100 border-2 border-amber-400 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+            <span class="text-base">⭐</span>
+            <span id="hudScore" class="font-fredoka font-bold text-amber-800 text-base">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timer Bar & Digital Clock -->
+      <div class="w-full mb-4">
+        <div class="flex justify-between items-center mb-1 px-1">
+          <span class="text-xs font-bold text-green-800 uppercase tracking-wider">Sisa Waktu</span>
+          <span id="timerText" class="font-fredoka font-bold text-lg text-green-700">01:00</span>
+        </div>
+        <div class="w-full h-4 bg-gray-200 rounded-full overflow-hidden border-2 border-gray-300 shadow-inner">
+          <div id="timerBar" class="h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-300 rounded-full" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <!-- Animal Clue Card -->
+      <div id="clueCard" class="w-full bg-gradient-to-b from-yellow-50 to-orange-50 border-3 border-amber-300 rounded-3xl p-4 sm:p-5 text-center shadow-md mb-4 relative">
+        <div id="hintUsedBadge" class="hidden absolute top-2 left-3 text-xs font-bold bg-amber-200 text-amber-900 px-2.5 py-0.5 rounded-full border border-amber-400">
+          <i class="fa-solid fa-lightbulb text-amber-600 mr-1"></i>Pakai Bantuan (+50)
+        </div>
+        <div class="absolute top-2 right-3 text-xs font-bold bg-white/80 text-amber-700 px-2 py-0.5 rounded-full border border-amber-200">
+          Soal #<span id="wordCountHud">1</span>
+        </div>
+        <div id="animalEmoji" class="text-7xl sm:text-8xl mb-2 leading-none select-none transition-transform duration-300">🦁</div>
+        <p id="animalHintId" class="font-fredoka text-lg sm:text-xl font-bold text-green-800">Raja hutan</p>
+        <p id="animalHintEn" class="text-sm font-semibold text-amber-700 italic">"King of the jungle"</p>
+      </div>
+
+      <!-- Feedback Toast (Benar / Salah) -->
+      <div id="feedbackBanner" class="h-8 mb-2 flex items-center justify-center">
+        <span id="feedbackText" class="font-fredoka text-lg font-bold opacity-0 transition-opacity duration-200"></span>
+      </div>
+
+      <!-- Answer Slots -->
+      <div id="answerSlotsContainer" class="flex flex-wrap justify-center gap-2 sm:gap-2.5 mb-5 min-h-[58px] px-1">
+        <!-- Slots injected by JS -->
+      </div>
+
+      <!-- Scrambled Letter Tiles -->
+      <div class="w-full bg-green-50 border-2 border-dashed border-green-400 rounded-2xl p-3 sm:p-4 mb-5">
+        <div id="letterTilesContainer" class="flex flex-wrap justify-center gap-2 sm:gap-2.5">
+          <!-- Tiles injected by JS -->
+        </div>
+      </div>
+
+      <!-- Helper Action Buttons -->
+      <div class="w-full grid grid-cols-3 gap-2.5 sm:gap-3">
+        <button 
+          onclick="clearAnswer()"
+          class="btn-3d py-2.5 px-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 border-2 border-red-300 font-fredoka font-bold text-sm sm:text-base shadow-[0_4px_0_0_#fca5a5] flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-eraser"></i> Hapus
+        </button>
+        <button 
+          id="hintBtn"
+          onclick="useHint()"
+          class="btn-3d py-2.5 px-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-300 font-fredoka font-bold text-xs sm:text-sm shadow-[0_4px_0_0_#7dd3fc] flex items-center justify-center gap-1">
+          <i id="hintIcon" class="fa-solid fa-lightbulb text-amber-500"></i>
+          <span id="hintBtnText">Bantuan: 2/2</span>
+        </button>
+        <button 
+          onclick="skipWord()"
+          class="btn-3d py-2.5 px-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 border-2 border-gray-300 font-fredoka font-bold text-sm sm:text-base shadow-[0_4px_0_0_#cbd5e1] flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-forward"></i> Lewati
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SCREEN 3: GAME OVER / SCOREBOARD & LEADERBOARD
+    =========================================== -->
+    <section id="resultScreen" class="hidden p-5 sm:p-7 flex flex-col items-center text-center animate-pop">
+      <div id="resultSummaryCard" class="w-full bg-gradient-to-br from-yellow-100 via-amber-50 to-green-100 border-3 border-amber-400 rounded-3xl p-4 sm:p-5 mb-5 shadow-md">
+        <div id="resultStars" class="text-4xl sm:text-5xl mb-1 tracking-widest">⭐⭐⭐</div>
+        <h2 id="resultHeadline" class="font-fredoka text-2xl sm:text-3xl font-bold text-green-800">Hebat Sekali!</h2>
+        <p class="text-amber-800 font-bold text-sm mb-3">
+          Permainan Selesai · <span id="resultPlayerName" class="text-green-700">Siswa</span> (<span id="resultModeBadge">30 Detik</span>)
+        </p>
+
+        <div class="grid grid-cols-3 gap-2 sm:gap-3">
+          <div class="bg-white rounded-2xl p-2.5 border-2 border-amber-300 shadow-sm">
+            <p class="text-xs font-bold text-gray-500">SKOR</p>
+            <p id="finalScore" class="font-fredoka text-2xl sm:text-3xl font-bold text-orange-500">0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-2.5 border-2 border-green-300 shadow-sm">
+            <p class="text-xs font-bold text-gray-500">BENAR</p>
+            <p id="finalSolved" class="font-fredoka text-2xl sm:text-3xl font-bold text-green-600">0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-2.5 border-2 border-sky-300 shadow-sm">
+            <p class="text-xs font-bold text-gray-500">AKURASI</p>
+            <p id="finalAccuracy" class="font-fredoka text-2xl sm:text-3xl font-bold text-sky-600">0%</p>
+          </div>
+        </div>
+
+        <!-- Rincian Bantuan -->
+        <div class="mt-3 flex flex-wrap justify-center gap-2 text-xs font-bold">
+          <span class="bg-green-100 text-green-800 border border-green-300 px-2.5 py-1 rounded-full">
+            ✅ Tanpa Bantuan: <span id="finalCleanSolved">0</span>
+          </span>
+          <span class="bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-full">
+            💡 Pakai Bantuan: <span id="finalHintedSolved">0</span>
+          </span>
+          <span class="bg-sky-100 text-sky-800 border border-sky-300 px-2.5 py-1 rounded-full">
+            Sisa Bantuan: <span id="finalHintsLeft">2</span>/2
+          </span>
+        </div>
+      </div>
+
+      <!-- Leaderboard Header & Tabs -->
+      <div class="w-full text-left mb-3">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-fredoka text-xl font-bold text-green-800 flex items-center gap-2">
+            <i class="fa-solid fa-trophy text-amber-500"></i> Papan Peringkat Kelas
+          </h3>
+          <button onclick="askResetLeaderboard()" class="text-xs font-bold text-red-500 hover:text-red-700 underline">
+            Reset Peringkat
+          </button>
+        </div>
+
+        <!-- Mode Filter Tabs -->
+        <div class="flex gap-2">
+          <button id="tabAll" onclick="filterLeaderboard('all')" class="px-3 py-1 rounded-full text-xs font-bold bg-green-600 text-white border border-green-700 transition">Semua</button>
+          <button id="tab30" onclick="filterLeaderboard(30)" class="px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600 border border-gray-300 transition">⚡ 30 Detik</button>
+          <button id="tab60" onclick="filterLeaderboard(60)" class="px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600 border border-gray-300 transition">⏱️ 1 Menit</button>
+        </div>
+      </div>
+
+      <!-- Leaderboard List -->
+      <div id="leaderboardList" class="w-full max-h-52 overflow-y-auto custom-scroll bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-2 mb-5 space-y-1.5">
+        <!-- Ranked rows injected by JS -->
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="w-full grid grid-cols-2 gap-3">
+        <button 
+          onclick="playAgain()"
+          class="btn-3d py-3.5 rounded-2xl bg-gradient-to-b from-green-400 to-green-600 hover:from-green-300 hover:to-green-500 text-white font-fredoka text-lg sm:text-xl font-bold shadow-[0_5px_0_0_#15803d] border-2 border-green-700 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-rotate-right"></i> Main Lagi
+        </button>
+        <button 
+          onclick="showScreen('lobby')"
+          class="btn-3d py-3.5 rounded-2xl bg-gradient-to-b from-orange-300 to-orange-500 hover:from-orange-200 hover:to-orange-400 text-white font-fredoka text-lg sm:text-xl font-bold shadow-[0_5px_0_0_#c2410c] border-2 border-orange-600 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-user-pen"></i> Ganti Pemain
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Custom Confirmation Modal for Reset Leaderboard (No native confirm/alert!) -->
+  <div id="resetModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-4 border-red-400 p-6 max-w-sm w-full text-center shadow-2xl animate-pop">
+      <div class="text-5xl mb-2">🗑️</div>
+      <h3 class="font-fredoka text-2xl font-bold text-red-600 mb-2">Hapus Semua Peringkat?</h3>
+      <p class="text-gray-600 text-sm font-semibold mb-5">Semua data skor siswa di perangkat ini akan dihapus dan tidak bisa dikembalikan.</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="closeResetModal()" class="btn-3d py-2.5 rounded-xl bg-gray-200 text-gray-800 font-fredoka font-bold shadow-[0_4px_0_0_#9ca3af]">Batal</button>
+        <button onclick="confirmResetLeaderboard()" class="btn-3d py-2.5 rounded-xl bg-red-500 text-white font-fredoka font-bold shadow-[0_4px_0_0_#b91c1c]">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. VOCABULARY DATA ("THE ZOO" - Cocok untuk Kelas 2 SD)
+    // =========================================================================
+    const ZOO_WORDS = [
+      { word: "LION", emoji: "🦁", hintId: "Raja hutan", hintEn: "King of the jungle" },
+      { word: "TIGER", emoji: "🐯", hintId: "Kucing besar belang oranye", hintEn: "Big striped cat" },
+      { word: "ZEBRA", emoji: "🦓", hintId: "Kuda belang hitam putih", hintEn: "Black and white striped horse" },
+      { word: "MONKEY", emoji: "🐵", hintId: "Suka makan pisang & memanjat", hintEn: "Loves bananas and climbing" },
+      { word: "BEAR", emoji: "🐻", hintId: "Berbulu tebal, suka madu", hintEn: "Big furry animal, loves honey" },
+      { word: "DEER", emoji: "🦌", hintId: "Memiliki tanduk bercabang", hintEn: "Has antlers on its head" },
+      { word: "PANDA", emoji: "🐼", hintId: "Beruang hitam putih pemakan bambu", hintEn: "Black and white, eats bamboo" },
+      { word: "SNAKE", emoji: "🐍", hintId: "Panjang dan tidak punya kaki", hintEn: "Long animal with no legs" },
+      { word: "DUCK", emoji: "🦆", hintId: "Suka berenang, berbunyi kwek-kwek", hintEn: "Swims and says quack" },
+      { word: "BIRD", emoji: "🐦", hintId: "Punya sayap dan bisa terbang", hintEn: "Has wings and can fly" },
+      { word: "GIRAFFE", emoji: "🦒", hintId: "Lehernya sangat panjang", hintEn: "Has a very long neck" },
+      { word: "ELEPHANT", emoji: "🐘", hintId: "Besar, bertelinga lebar & berbelalai", hintEn: "Big with a long trunk" },
+      { word: "RABBIT", emoji: "🐰", hintId: "Telinga panjang, suka wortel", hintEn: "Long ears, loves carrots" },
+      { word: "FROG", emoji: "🐸", hintId: "Berwarna hijau & suka melompat", hintEn: "Green animal that jumps" },
+      { word: "HIPPO", emoji: "🦛", hintId: "Besar, suka berendam di air", hintEn: "Big and loves the water" }
+    ];
+
+    // =========================================================================
+    // 2. GAME STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = "the_zoo_kelas2_leaderboard_v1";
+
+    let playerName = "";
+    let selectedDuration = 30; // Default 30 detik
+    let timeLeft = 30;
+    let timerInterval = null;
+    let isSoundOn = true;
+
+    let currentWordObj = null;
+    let wordPool = [];
+    let scrambledLetters = []; // { id, char, used }
+    let answerSlots = [];      // null or { id, char }
+
+    let score = 0;
+    let streak = 0;
+    let solvedCount = 0;
+    let cleanSolvedCount = 0;
+    let hintedSolvedCount = 0;
+    let attemptedCount = 0;
+    let wordIndexHud = 1;
+    let isChecking = false;
+    let currentLeaderboardFilter = "all";
+    let openedFromLobby = false;
+
+    // Sistem Bantuan (Maksimal 2x per ronde)
+    const MAX_HINTS = 2;
+    let hintsRemaining = MAX_HINTS;
+    let hintsUsedTotal = 0;
+    let currentWordUsedHint = false;
+
+    // Audio Context (Web Audio API)
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, type = "sine", duration = 0.12, gainVal = 0.15, delay = 0) {
+      if (!isSoundOn) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {
+        // Ignore audio errors silently
+      }
+    }
+
+    function playPopSound() { playTone(520, "sine", 0.08, 0.12); }
+    function playUndoSound() { playTone(320, "triangle", 0.08, 0.1); }
+    function playCorrectSound() {
+      playTone(523.25, "triangle", 0.14, 0.18, 0);     // C5
+      playTone(659.25, "triangle", 0.14, 0.18, 0.09);  // E5
+      playTone(783.99, "triangle", 0.25, 0.2, 0.18);   // G5
+    }
+    function playWrongSound() {
+      playTone(220, "sawtooth", 0.15, 0.09, 0);
+      playTone(185, "sawtooth", 0.2, 0.09, 0.12);
+    }
+    function playFanfareSound() {
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((n, i) => playTone(n, "triangle", 0.28, 0.18, i * 0.11));
+    }
+
+    function toggleSound() {
+      isSoundOn = !isSoundOn;
+      const icon = document.getElementById("soundIcon");
+      icon.className = isSoundOn ? "fa-solid fa-volume-high text-lg" : "fa-solid fa-volume-xmark text-lg text-yellow-200";
+      if (isSoundOn) playPopSound();
+    }
+
+    // =========================================================================
+    // 3. SCREEN NAVIGATION & LOBBY LOGIC
+    // =========================================================================
+    function showScreen(screenId) {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      document.getElementById("lobbyScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+
+      const homeBtn = document.getElementById("homeBtn");
+      if (screenId === "lobby") {
+        document.getElementById("lobbyScreen").classList.remove("hidden");
+        homeBtn.classList.add("hidden");
+        stopConfetti();
+      } else if (screenId === "game") {
+        document.getElementById("gameScreen").classList.remove("hidden");
+        homeBtn.classList.remove("hidden");
+        stopConfetti();
+      } else if (screenId === "result") {
+        document.getElementById("resultScreen").classList.remove("hidden");
+        homeBtn.classList.remove("hidden");
+      }
+    }
+
+    function selectTimer(seconds) {
+      playPopSound();
+      selectedDuration = seconds;
+      const btn30 = document.getElementById("timerBtn30");
+      const btn60 = document.getElementById("timerBtn60");
+
+      if (seconds === 30) {
+        btn30.className = "btn-3d py-3 px-4 rounded-2xl font-fredoka text-lg font-bold border-2 flex flex-col items-center justify-center bg-orange-400 text-white border-orange-600 shadow-[0_5px_0_0_#c2410c]";
+        btn60.className = "btn-3d py-3 px-4 rounded-2xl font-fredoka text-lg font-bold border-2 flex flex-col items-center justify-center bg-green-100 text-green-800 border-green-400 shadow-[0_5px_0_0_#22c55e]";
+      } else {
+        btn60.className = "btn-3d py-3 px-4 rounded-2xl font-fredoka text-lg font-bold border-2 flex flex-col items-center justify-center bg-orange-400 text-white border-orange-600 shadow-[0_5px_0_0_#c2410c]";
+        btn30.className = "btn-3d py-3 px-4 rounded-2xl font-fredoka text-lg font-bold border-2 flex flex-col items-center justify-center bg-green-100 text-green-800 border-green-400 shadow-[0_5px_0_0_#22c55e]";
+      }
+    }
+
+    function openLeaderboardFromLobby() {
+      playPopSound();
+      openedFromLobby = true;
+      document.getElementById("resultSummaryCard").classList.add("hidden");
+      currentLeaderboardFilter = "all";
+      updateFilterTabs();
+      renderLeaderboard();
+      showScreen("result");
+    }
+
+    function startGame() {
+      const input = document.getElementById("playerNameInput");
+      const err = document.getElementById("nameError");
+      const name = input.value.trim();
+
+      if (!name) {
+        err.classList.remove("hidden");
+        input.classList.add("animate-shake", "border-red-500");
+        playWrongSound();
+        setTimeout(() => input.classList.remove("animate-shake"), 400);
+        input.focus();
+        return;
+      }
+
+      err.classList.add("hidden");
+      input.classList.remove("border-red-500");
+      playerName = name;
+      openedFromLobby = false;
+
+      // Reset game variables
+      score = 0;
+      streak = 0;
+      solvedCount = 0;
+      cleanSolvedCount = 0;
+      hintedSolvedCount = 0;
+      attemptedCount = 0;
+      wordIndexHud = 1;
+      hintsRemaining = MAX_HINTS;
+      hintsUsedTotal = 0;
+      currentWordUsedHint = false;
+      timeLeft = selectedDuration;
+      wordPool = shuffleArray([...ZOO_WORDS]);
+
+      document.getElementById("hudPlayerName").textContent = playerName;
+      updateHudStats();
+      updateHintButtonUI();
+      showScreen("game");
+      playPopSound();
+      loadNextWord();
+      startTimer();
+    }
+
+    function playAgain() {
+      document.getElementById("playerNameInput").value = playerName;
+      startGame();
+    }
+
+    // =========================================================================
+    // 4. TIMER LOGIC
+    // =========================================================================
+    function startTimer() {
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+
+        if (timeLeft <= 5 && timeLeft > 0) {
+          playTone(880, "sine", 0.05, 0.06);
+        }
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(timeLeft / 60);
+      const secs = timeLeft % 60;
+      const text = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      const timerText = document.getElementById("timerText");
+      const timerBar = document.getElementById("timerBar");
+
+      timerText.textContent = text;
+      const pct = Math.max(0, (timeLeft / selectedDuration) * 100);
+      timerBar.style.width = `${pct}%`;
+
+      if (pct <= 25) {
+        timerBar.className = "h-full bg-gradient-to-r from-red-500 to-orange-500 transition-all duration-300 rounded-full";
+        timerText.className = "font-fredoka font-bold text-lg text-red-600 animate-pulse";
+      } else if (pct <= 55) {
+        timerBar.className = "h-full bg-gradient-to-r from-amber-400 to-yellow-400 transition-all duration-300 rounded-full";
+        timerText.className = "font-fredoka font-bold text-lg text-amber-600";
+      } else {
+        timerBar.className = "h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-300 rounded-full";
+        timerText.className = "font-fredoka font-bold text-lg text-green-700";
+      }
+    }
+
+    // =========================================================================
+    // 5. WORD UNSCRAMBLING GAMEPLAY
+    // =========================================================================
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getScrambledChars(word) {
+      let chars = word.split("");
+      if (chars.length <= 1) return chars;
+      let tries = 0;
+      do {
+        chars = shuffleArray(chars);
+        tries++;
+      } while (chars.join("") === word && tries < 10);
+      return chars;
+    }
+
+    function loadNextWord() {
+      isChecking = false;
+      currentWordUsedHint = false;
+      const hintBadge = document.getElementById("hintUsedBadge");
+      if (hintBadge) hintBadge.classList.add("hidden");
+
+      if (wordPool.length === 0) {
+        wordPool = shuffleArray([...ZOO_WORDS]);
+      }
+      currentWordObj = wordPool.pop();
+
+      const chars = getScrambledChars(currentWordObj.word);
+      scrambledLetters = chars.map((ch, idx) => ({ id: idx, char: ch, used: false }));
+      answerSlots = Array(currentWordObj.word.length).fill(null);
+
+      // Update UI clue card
+      document.getElementById("wordCountHud").textContent = wordIndexHud;
+      const emojiEl = document.getElementById("animalEmoji");
+      emojiEl.textContent = currentWordObj.emoji;
+      emojiEl.className = "text-7xl sm:text-8xl mb-2 leading-none select-none animate-pop";
+      document.getElementById("animalHintId").textContent = currentWordObj.hintId;
+      document.getElementById("animalHintEn").textContent = `"${currentWordObj.hintEn}"`;
+
+      hideFeedback();
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const slotsContainer = document.getElementById("answerSlotsContainer");
+      const tilesContainer = document.getElementById("letterTilesContainer");
+
+      // Render Answer Slots
+      slotsContainer.innerHTML = "";
+      answerSlots.forEach((item, slotIdx) => {
+        const btn = document.createElement("button");
+        if (item) {
+          btn.className = "answer-slot filled w-11 h-12 sm:w-14 sm:h-14 rounded-2xl bg-green-500 text-white font-fredoka text-2xl sm:text-3xl font-bold border-2 border-green-700 flex items-center justify-center";
+          btn.textContent = item.char;
+          btn.onclick = () => removeLetterFromSlot(slotIdx);
+        } else {
+          btn.className = "answer-slot w-11 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white text-gray-300 font-fredoka text-2xl sm:text-3xl font-bold border-2 border-dashed border-amber-400 flex items-center justify-center";
+          btn.textContent = "";
+          btn.disabled = true;
+        }
+        slotsContainer.appendChild(btn);
+      });
+
+      // Render Scrambled Tiles
+      tilesContainer.innerHTML = "";
+      scrambledLetters.forEach((tile) => {
+        const btn = document.createElement("button");
+        btn.className = `letter-tile w-11 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-300 hover:bg-amber-200 text-amber-950 font-fredoka text-2xl sm:text-3xl font-bold border-2 border-amber-500 flex items-center justify-center ${tile.used ? "used" : ""}`;
+        btn.textContent = tile.char;
+        btn.disabled = tile.used;
+        btn.onclick = () => pickLetterTile(tile.id);
+        tilesContainer.appendChild(btn);
+      });
+    }
+
+    function pickLetterTile(tileId) {
+      if (isChecking) return;
+      const emptyIdx = answerSlots.findIndex(slot => slot === null);
+      if (emptyIdx === -1) return;
+
+      const tile = scrambledLetters.find(t => t.id === tileId);
+      if (!tile || tile.used) return;
+
+      playPopSound();
+      tile.used = true;
+      answerSlots[emptyIdx] = { id: tile.id, char: tile.char };
+      renderBoard();
+
+      // Check if all slots filled
+      if (answerSlots.every(slot => slot !== null)) {
+        checkAnswer();
+      }
+    }
+
+    function removeLetterFromSlot(slotIdx) {
+      if (isChecking) return;
+      const item = answerSlots[slotIdx];
+      if (!item) return;
+
+      playUndoSound();
+      const tile = scrambledLetters.find(t => t.id === item.id);
+      if (tile) tile.used = false;
+      answerSlots[slotIdx] = null;
+      renderBoard();
+    }
+
+    function clearAnswer() {
+      if (isChecking) return;
+      playUndoSound();
+      scrambledLetters.forEach(t => t.used = false);
+      answerSlots = answerSlots.map(() => null);
+      renderBoard();
+    }
+
+    function useHint() {
+      if (isChecking) return;
+      if (hintsRemaining <= 0) {
+        showFeedback("Bantuan sudah habis! (0/2)", "text-gray-500");
+        playWrongSound();
+        return;
+      }
+
+      const targetWord = currentWordObj.word;
+
+      // Find first slot that is empty or wrong
+      let targetIdx = -1;
+      for (let i = 0; i < targetWord.length; i++) {
+        if (!answerSlots[i] || answerSlots[i].char !== targetWord[i]) {
+          targetIdx = i;
+          break;
+        }
+      }
+      if (targetIdx === -1) return;
+
+      // Return any wrong letter currently in targetIdx
+      if (answerSlots[targetIdx]) {
+        const oldTile = scrambledLetters.find(t => t.id === answerSlots[targetIdx].id);
+        if (oldTile) oldTile.used = false;
+        answerSlots[targetIdx] = null;
+      }
+
+      // Find an unused tile matching the needed char
+      const neededChar = targetWord[targetIdx];
+      let tile = scrambledLetters.find(t => !t.used && t.char === neededChar);
+
+      // If it's currently sitting in a later wrong slot, pull it from there
+      if (!tile) {
+        const wrongPos = answerSlots.findIndex((s, idx) => idx > targetIdx && s && s.char === neededChar);
+        if (wrongPos !== -1) {
+          tile = scrambledLetters.find(t => t.id === answerSlots[wrongPos].id);
+          answerSlots[wrongPos] = null;
+          tile.used = false;
+        }
+      }
+
+      if (tile) {
+        hintsRemaining--;
+        hintsUsedTotal++;
+        currentWordUsedHint = true;
+        updateHintButtonUI();
+        const hintBadge = document.getElementById("hintUsedBadge");
+        if (hintBadge) hintBadge.classList.remove("hidden");
+
+        playTone(660, "sine", 0.12, 0.14, 0);
+        playTone(880, "sine", 0.15, 0.14, 0.08);
+        tile.used = true;
+        answerSlots[targetIdx] = { id: tile.id, char: tile.char };
+        renderBoard();
+        showFeedback(`💡 Huruf '${neededChar}' dibantu! Poin maks +50`, "text-sky-600");
+
+        if (answerSlots.every(s => s !== null)) {
+          checkAnswer();
+        }
+      }
+    }
+
+    function updateHintButtonUI() {
+      const btn = document.getElementById("hintBtn");
+      const icon = document.getElementById("hintIcon");
+      const txt = document.getElementById("hintBtnText");
+      if (!btn || !icon || !txt) return;
+
+      if (hintsRemaining > 0) {
+        btn.disabled = false;
+        btn.className = "btn-3d py-2.5 px-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-300 font-fredoka font-bold text-xs sm:text-sm shadow-[0_4px_0_0_#7dd3fc] flex items-center justify-center gap-1";
+        icon.className = "fa-solid fa-lightbulb text-amber-500";
+        txt.textContent = `Bantuan: ${hintsRemaining}/${MAX_HINTS}`;
+      } else {
+        btn.disabled = true;
+        btn.className = "py-2.5 px-2 rounded-xl bg-gray-200 text-gray-400 border-2 border-gray-300 font-fredoka font-bold text-xs sm:text-sm cursor-not-allowed flex items-center justify-center gap-1";
+        icon.className = "fa-regular fa-lightbulb text-gray-400";
+        txt.textContent = `Habis (0/${MAX_HINTS})`;
+      }
+    }
+
+    function skipWord() {
+      if (isChecking) return;
+      playUndoSound();
+      streak = 0;
+      attemptedCount++;
+      wordIndexHud++;
+      updateHudStats();
+      showFeedback(`Dilewati: ${currentWordObj.word}`, "text-amber-600");
+      setTimeout(loadNextWord, 450);
+    }
+
+    function checkAnswer() {
+      isChecking = true;
+      const attempt = answerSlots.map(s => s.char).join("");
+      attemptedCount++;
+
+      if (attempt === currentWordObj.word) {
+        // Correct!
+        streak++;
+        solvedCount++;
+        let gained = 0;
+        let msg = "";
+        let color = "text-green-600";
+
+        if (currentWordUsedHint) {
+          hintedSolvedCount++;
+          gained = 50; // Poin lebih sedikit jika menggunakan bantuan
+          msg = `+${gained} Poin (Pakai Bantuan 💡)`;
+          color = "text-amber-600";
+        } else {
+          cleanSolvedCount++;
+          const bonus = streak >= 3 ? 50 : (streak === 2 ? 20 : 0);
+          gained = 100 + bonus;
+          msg = `+${gained} Poin! Hebat tanpa bantuan! ⭐`;
+        }
+
+        score += gained;
+        wordIndexHud++;
+
+        playCorrectSound();
+        updateHudStats();
+        document.getElementById("animalEmoji").classList.add("animate-bounce-happy");
+        showFeedback(msg, color);
+
+        setTimeout(() => {
+          loadNextWord();
+        }, 650);
+      } else {
+        // Wrong!
+        streak = 0;
+        updateHudStats();
+        playWrongSound();
+        const slotsContainer = document.getElementById("answerSlotsContainer");
+        slotsContainer.classList.add("animate-shake");
+        showFeedback("Coba lagi yuk! 😊", "text-red-500");
+
+        setTimeout(() => {
+          slotsContainer.classList.remove("animate-shake");
+          // Reset slots so kid can try again
+          scrambledLetters.forEach(t => t.used = false);
+          answerSlots = answerSlots.map(() => null);
+          isChecking = false;
+          renderBoard();
+        }, 550);
+      }
+    }
+
+    function showFeedback(text, colorClass) {
+      const el = document.getElementById("feedbackText");
+      el.textContent = text;
+      el.className = `font-fredoka text-lg sm:text-xl font-bold ${colorClass} opacity-100 transition-opacity duration-200`;
+    }
+
+    function hideFeedback() {
+      const el = document.getElementById("feedbackText");
+      el.className = "font-fredoka text-lg font-bold opacity-0 transition-opacity duration-200";
+    }
+
+    function updateHudStats() {
+      document.getElementById("hudScore").textContent = score;
+      const streakBadge = document.getElementById("streakBadge");
+      const hudStreak = document.getElementById("hudStreak");
+      if (streak >= 2) {
+        streakBadge.classList.remove("hidden");
+        streakBadge.classList.add("flex");
+        hudStreak.textContent = `x${streak}`;
+      } else {
+        streakBadge.classList.add("hidden");
+        streakBadge.classList.remove("flex");
+      }
+    }
+
+    // =========================================================================
+    // 6. GAME OVER, STARS & PERSISTENT LEADERBOARD
+    // =========================================================================
+    function endGame() {
+      playFanfareSound();
+      startConfetti();
+
+      const accuracy = attemptedCount > 0 ? Math.round((solvedCount / attemptedCount) * 100) : 0;
+      let stars = "⭐";
+      let headline = "Bagus! Terus Berlatih!";
+      if (solvedCount >= 5 || score >= 500) {
+        stars = "⭐⭐⭐";
+        headline = "Luar Biasa Hebat! 🎉";
+      } else if (solvedCount >= 2 || score >= 200) {
+        stars = "⭐⭐";
+        headline = "Pintar Sekali! 👏";
+      }
+
+      document.getElementById("resultSummaryCard").classList.remove("hidden");
+      document.getElementById("resultStars").textContent = stars;
+      document.getElementById("resultHeadline").textContent = headline;
+      document.getElementById("resultPlayerName").textContent = playerName;
+      document.getElementById("resultModeBadge").textContent = selectedDuration === 30 ? "30 Detik" : "1 Menit";
+      document.getElementById("finalScore").textContent = score;
+      document.getElementById("finalSolved").textContent = solvedCount;
+      document.getElementById("finalAccuracy").textContent = `${accuracy}%`;
+      document.getElementById("finalCleanSolved").textContent = cleanSolvedCount;
+      document.getElementById("finalHintedSolved").textContent = hintedSolvedCount;
+      document.getElementById("finalHintsLeft").textContent = hintsRemaining;
+
+      // Save score to localStorage leaderboard
+      saveScore({
+        name: playerName,
+        score: score,
+        solved: solvedCount,
+        accuracy: accuracy,
+        hintsUsed: hintsUsedTotal,
+        mode: selectedDuration,
+        date: new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short" })
+      });
+
+      currentLeaderboardFilter = selectedDuration;
+      updateFilterTabs();
+      renderLeaderboard();
+      showScreen("result");
+    }
+
+    function getLeaderboard() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveScore(entry) {
+      try {
+        const list = getLeaderboard();
+        list.push(entry);
+        // Sort highest score first, then solved count
+        list.sort((a, b) => b.score - a.score || b.solved - a.solved);
+        // Keep top 50 entries
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 50)));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function filterLeaderboard(mode) {
+      playPopSound();
+      currentLeaderboardFilter = mode;
+      updateFilterTabs();
+      renderLeaderboard();
+    }
+
+    function updateFilterTabs() {
+      const active = "px-3 py-1 rounded-full text-xs font-bold bg-green-600 text-white border border-green-700 transition";
+      const inactive = "px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600 border border-gray-300 transition hover:bg-gray-200";
+      document.getElementById("tabAll").className = currentLeaderboardFilter === "all" ? active : inactive;
+      document.getElementById("tab30").className = currentLeaderboardFilter === 30 ? active : inactive;
+      document.getElementById("tab60").className = currentLeaderboardFilter === 60 ? active : inactive;
+    }
+
+    function renderLeaderboard() {
+      const container = document.getElementById("leaderboardList");
+      let list = getLeaderboard();
+
+      if (currentLeaderboardFilter !== "all") {
+        list = list.filter(item => item.mode === currentLeaderboardFilter);
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="py-6 text-center text-amber-700 font-bold text-sm">
+            <div class="text-3xl mb-1">🦓</div>
+            Belum ada skor di kategori ini.<br>Yuk jadi juara pertama!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((item, idx) => {
+        let rankBadge = `<span class="w-7 h-7 rounded-full bg-amber-200 text-amber-900 font-fredoka font-bold text-sm flex items-center justify-center">${idx + 1}</span>`;
+        let rowBg = "bg-white border-amber-100";
+
+        if (idx === 0) {
+          rankBadge = `<span class="text-2xl w-7 text-center">🥇</span>`;
+          rowBg = "bg-yellow-50 border-yellow-400";
+        } else if (idx === 1) {
+          rankBadge = `<span class="text-2xl w-7 text-center">🥈</span>`;
+          rowBg = "bg-gray-50 border-gray-300";
+        } else if (idx === 2) {
+          rankBadge = `<span class="text-2xl w-7 text-center">🥉</span>`;
+          rowBg = "bg-orange-50 border-orange-300";
+        }
+
+        const modeLabel = item.mode === 30 ? "⚡30d" : "⏱️1m";
+        const hintLabel = typeof item.hintsUsed === "number" ? ` · 💡${item.hintsUsed}` : "";
+
+        return `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl border-2 ${rowBg} shadow-sm">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${rankBadge}
+              <div class="text-left min-w-0">
+                <p class="font-bold text-green-900 text-sm truncate">${escapeHtml(item.name)}</p>
+                <p class="text-[11px] font-bold text-gray-500">${modeLabel} · ${item.solved} benar${hintLabel}</p>
+              </div>
+            </div>
+            <div class="text-right pl-2">
+              <p class="font-fredoka font-bold text-lg text-orange-500 leading-none">${item.score}</p>
+              <p class="text-[10px] font-bold text-gray-400">poin</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // Reset Modal Functions
+    function askResetLeaderboard() {
+      playPopSound();
+      document.getElementById("resetModal").classList.remove("hidden");
+    }
+    function closeResetModal() {
+      playPopSound();
+      document.getElementById("resetModal").classList.add("hidden");
+    }
+    function confirmResetLeaderboard() {
+      localStorage.removeItem(STORAGE_KEY);
+      closeResetModal();
+      renderLeaderboard();
+    }
+
+    // =========================================================================
+    // 7. CONFETTI ANIMATION (Canvas)
+    // =========================================================================
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function startConfetti() {
+      stopConfetti();
+      const colors = ["#22c55e", "#facc15", "#f97316", "#38bdf8", "#ec4899", "#a855f7"];
+      confettiPieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: Math.random() * -confettiCanvas.height,
+        w: 8 + Math.random() * 8,
+        h: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: 2.5 + Math.random() * 4,
+        speedX: -1.5 + Math.random() * 3,
+        rot: Math.random() * 360,
+        rotSpeed: -6 + Math.random() * 12
+      }));
+
+      function draw() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiPieces.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.rot += p.rotSpeed;
+          if (p.y > confettiCanvas.height + 20) {
+            p.y = -20;
+            p.x = Math.random() * confettiCanvas.width;
+          }
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate((p.rot * Math.PI) / 180);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cCtx.restore();
+        });
+        confettiAnimId = requestAnimationFrame(draw);
+      }
+      draw();
+      // Auto stop confetti after 7 seconds to save battery
+      setTimeout(stopConfetti, 7000);
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+
+    // Allow Enter key on Name Input to start
+    document.getElementById("playerNameInput").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") startGame();
+    });
+  </script>
+</body>
+</html>
